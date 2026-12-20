@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+    <meta charset="UTF-8">
+    <title>Nol'sGames</title>
+    <style>
+        body {
+            background: #222222;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 100px;
+            color: white;
+            margin: 0;
+        }
+
+        h2 {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 30px;
+            color: white;
+            margin: 10px 0 0 0;
+        }
+
+        footer {
+            position: fixed;
+            bottom: 10px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10px;
+            color: white;
+        }
+
+        a {
+            color: #FF4D00;
+            font-weight: bold;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div>
+        <h2>Loading Nol'sGames...</h2>
+    </div>
+
+    <script>
+        async function loadLatestBuild() {
+            const apiHost = "ngz-api.cloud.mistral.run";
+            const cdnHost = "cdn.jsdelivr.net";
+
+            try {
+                const verRes = await fetch(`https://${apiHost}/version?t=${Date.now()}`, {
+                    cache: "no-store"
+                });
+
+                if (!verRes.ok) throw new Error("Failed to fetch latest version");
+
+                const verData = await verRes.json();
+                const latestSha = verData.version;
+                if (!latestSha) throw new Error("Missing version SHA");
+
+                const url = `https://${cdnHost}/gh/PizzaGamingYT/nol@${latestSha}/index.html`;
+                const htmlRes = await fetch(url, { cache: "no-store" });
+
+                if (!htmlRes.ok) throw new Error("Failed to fetch index.html");
+
+                const html = await htmlRes.text();
+
+                document.open();
+                document.write(html);
+                document.close();
+            } catch (err) {
+                document.body.innerHTML = `
+                    <div>
+                        <h1>No Connection</h1>
+                        <h2>This Application Needs A Valid Internet Connection To Function.</h2>
+                    </div>
+                    <footer>
+                        2026 Nol'sGames Official Download. Connection needs valid internet connection to 
+                        <a href="https://jsdelivr.com">${cdnHost}</a> and the <a href="https://${apiHost}">Nol'sGames API</a>
+                    </footer>
+                `;
+                console.error(err);
+            }
+        }
+
+        loadLatestBuild();
+    </script>
+
+    <!-- 2026 Nol'sGames -->
+
+</body>
+</html>
